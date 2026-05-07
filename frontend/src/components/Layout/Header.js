@@ -70,24 +70,6 @@ const Header = () => {
                 );
               })}
               
-              {/* Admin Navigation */}
-              {user?.role === 'admin' && adminNavItems.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <Link
-                    key={item.name}
-                    to={item.href}
-                    className={`flex items-center space-x-2 px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-                      isActive(item.href)
-                        ? 'bg-primary-100 text-primary-700'
-                        : 'text-secondary-600 hover:text-secondary-900 hover:bg-secondary-100'
-                    }`}
-                  >
-                    <Icon className="h-4 w-4" />
-                    <span>{item.name}</span>
-                  </Link>
-                );
-              })}
             </nav>
           )}
 
