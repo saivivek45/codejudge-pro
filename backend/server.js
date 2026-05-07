@@ -72,11 +72,17 @@ app.use('/api', (req, res, next) => {
 
 const seedDatabase = async () => {
   try {
-    const adminEmail = 'admin@example.com';
+    // Secure admin credentials from environment variables
+    const adminEmail = process.env.ADMIN_EMAIL || 'admin@example.com';
+    const adminPassword = process.env.ADMIN_PASSWORD || 'admin123';
+
+    // Check if admin already exists
     const existingAdmin = await User.findOne({ email: adminEmail });
 
+    // Create admin only if not already present
     if (!existingAdmin) {
-      const hashedPassword = await bcrypt.hash('admin123', 10);
+      const hashedPassword = await bcrypt.hash(adminPassword, 10);
+
       await User.create({
         name: 'Admin',
         email: adminEmail,
@@ -84,10 +90,13 @@ const seedDatabase = async () => {
         role: 'admin',
         solvedCount: 0,
       });
-      console.log('Seeded default admin user: admin@example.com / admin123');
+
+      console.log(`Seeded default admin user: ${adminEmail}`);
     }
 
+    // Seed default problems only if DB is empty
     const problemCount = await Problem.countDocuments();
+
     if (problemCount === 0) {
       await Problem.insertMany([
         {
@@ -113,7 +122,7 @@ const seedDatabase = async () => {
           outputFormat: 'The reversed string.',
           sampleTestCases: [
             { input: 'hello', expectedOutput: 'olleh' },
-            { input: 'CodeJudge', expectedOutput: 'egdueDoC' }
+            { input: 'CodeJudge', expectedOutput: 'egduJedoC' }
           ],
           hiddenTestCases: [
             { input: 'javascript', expectedOutput: 'tpircsavaj' },
@@ -121,8 +130,10 @@ const seedDatabase = async () => {
           ]
         }
       ]);
+
       console.log('Seeded default problems');
     }
+
   } catch (err) {
     console.error('Database seeding failed:', err.message);
   }
@@ -150,11 +161,15 @@ const startServer = async () => {
     console.log(`Server running on port ${port}`);
 
     // Start the Discord bot
-    try {
-      await startBot();
-    } catch (error) {
-      console.error('Failed to start bot:', error);
-    }
+    if (process.env.DISCORD_BOT_TOKEN) {
+  try {
+    await startBot();
+  } catch (error) {
+    console.error('Failed to start bot:', error);
+  }
+} else {
+  console.log('Discord bot disabled');
+}
   });
 };
 

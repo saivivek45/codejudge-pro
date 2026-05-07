@@ -1,19 +1,28 @@
-import { createClient } from 'redis'
-import dotenv from 'dotenv'
-dotenv.config()
+import { createClient } from 'redis';
+import dotenv from 'dotenv';
 
-const redisUrl = process.env.REDIS_URL || 'redis://127.0.0.1:6379';
+dotenv.config();
 
-// Create the client
-const redisClient = createClient({ url: redisUrl })
+const redisUrl = process.env.REDIS_URL || null;
 
-// Attach error listener
-redisClient.on('error', (err) => {
-  console.error('❌ Redis Error:', err)
-})
+let redisClient = null;
 
-redisClient.connect().catch((err) => {
-  console.error('Failed to connect to Redis:', err.message)
-})
+if (redisUrl) {
+  redisClient = createClient({ url: redisUrl });
 
-export default redisClient
+  redisClient.on('error', (err) => {
+    console.error('❌ Redis Error:', err.message);
+  });
+
+  redisClient.connect()
+    .then(() => {
+      console.log('✅ Redis connected successfully');
+    })
+    .catch((err) => {
+      console.error('❌ Failed to connect to Redis:', err.message);
+    });
+} else {
+  console.log('⚠️ REDIS_URL not found. Running without Redis.');
+}
+
+export default redisClient;
